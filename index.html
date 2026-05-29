@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador de Imagens Dinâmico</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .painel {
+            background-color: #1e1e1e;
+            padding: 25px; border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            text-align: center; max-width: 450px; width: 100%;
+        }
+        .botao {
+            background-color: #007bff; color: white;
+            padding: 12px 20px; border: none; border-radius: 5px;
+            font-weight: bold; cursor: pointer; display: inline-block;
+            margin-top: 10px; transition: 0.2s;
+        }
+        .botao:hover { background-color: #0056b3; }
+        .botao-ativar { background-color: #28a745; display: none; margin-top: 15px; }
+        .botao-ativar:hover { background-color: #218838; }
+        input[type="file"] { display: none; }
+        .preview {
+            margin-top: 15px; width: 100%; min-height: 150px;
+            border: 2px dashed #444; border-radius: 6px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        #mini-foto { max-width: 100%; max-height: 200px; display: none; }
+        /* Camada da Tela Cheia */
+        #tela-cheia-container {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh; background-color: black; z-index: 9999;
+        }
+        #tela-cheia-container img { width: 100%; height: 100%; object-fit: contain; }
+    </style>
+</head>
+<body>
+
+    <div class="painel">
+        <h2>Seletor de Tela Cheia</h2>
+        <p>1. Escolha qualquer imagem do seu dispositivo:</p>
+        
+        <label class="botao" for="arquivo">Selecionar Imagem</label>
+        <input type="file" id="arquivo" accept="image/*">
+
+        <div class="preview">
+            <span id="texto-aviso">Nenhuma imagem carregada</span>
+            <img id="mini-foto" src="" alt="Preview">
+        </div>
+
+        <p>2. Clique abaixo para projetar em tela cheia:</p>
+        <button id="btn-janela" class="botao botao-ativar" onclick="entrarEmTelaCheia()">Ativar Tela Cheia</button>
+    </div>
+
+    <!-- Div oculta que vai expandir -->
+    <div id="tela-cheia-container" onclick="sairDaTelaCheia()">
+        <img id="foto-expandida" src="" alt="Imagem Expandida">
+    </div>
+
+    <!-- Elemento de áudio oculto -->
+    <audio id="meu-audio" src="susto.mp3"></audio>
+
+    <script>
+        const arquivoInput = document.getElementById('arquivo');
+        const miniFoto = document.getElementById('mini-foto');
+        const fotoExpandida = document.getElementById('foto-expandida');
+        const textoAviso = document.getElementById('texto-aviso');
+        const btnAtivar = document.getElementById('btn-janela');
+        const container = document.getElementById('tela-cheia-container');
+        const som = document.getElementById('meu-audio');
+
+        arquivoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    miniFoto.src = event.target.result;
+                    fotoExpandida.src = event.target.result;
+                    miniFoto.style.display = 'block';
+                    textoAviso.style.display = 'none';
+                    btnAtivar.style.display = 'inline-block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function entrarEmTelaCheia() {
+            container.style.display = 'block';
+            
+            // Toca o áudio assim que entra em tela cheia
+            som.currentTime = 0; 
+            som.play().catch(e => console.log("Erro ao tocar áudio:", e));
+
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            }
+        }
+
+        function sairDaTelaCheia() {
+            container.style.display = 'none';
+            
+            // Pausa o som quando sair da tela cheia
+            som.pause();
+
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+        }
+    </script>
+</body>
+</html>
